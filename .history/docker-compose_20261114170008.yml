@@ -1,0 +1,28 @@
+# Solo el origen.Falta el router y los bordes por implementar.
+networks:
+  #esta es la red que conecta al cliente, router y los bordes 
+  edge-net: {}
+  #esta es la red que conecta a los bordes con el origen 
+  origin-net: {}
+
+services:
+  origin:
+    build: ./origin
+    networks: [origin-net]
+    ports: ["8000:8000"]
+    volumes: [origin-data:/data]
+    environment:
+      DB_PATH: /data/origin.db
+      ADMIN_TOKEN: dev
+      DEFAULT_TTL: "10"
+      DEFAULT_MAX_STALE: "30"
+      LOG_RETENTION: "10000"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  origin-data: {}
