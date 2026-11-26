@@ -1,0 +1,1 @@
+"""Expulsión en bytes. """

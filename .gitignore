@@ -1,5 +1,7 @@
 __pycache__/
 .venv/
-experiments/results/
+experiments/results/*
+!experiments/results/.gitkeep
 .env
 .pytest_cache/
+data/*.db
