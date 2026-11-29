@@ -1,4 +1,4 @@
-"""El reloj falso no duerme. Sirve a partir del día 3, y queda listo el día 1."""
+"""El reloj falso no duerme."""
 from common.clock import Clock, FakeClock
 
 

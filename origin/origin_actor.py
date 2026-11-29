@@ -5,6 +5,7 @@ la llaman sin cluster. Origin es esa misma clase envuelta con ray.remote.
 SQLite se abre dentro del actor; una conexión no se puede enviar con .remote().
 """
 import logging
+import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -105,6 +106,7 @@ class OriginService:
     def metrics(self):
         return {
             **self.metrics_count,
+            "pid": os.getpid(),
             "last_seq": self.store.last_seq(),
             "edges": list(self.edges),
             "blocked": sorted(self.blocked),

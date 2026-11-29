@@ -1,4 +1,4 @@
-"""Día 1: tres actores con nombre. Matar uno no tumba a los otros dos."""
+"""Tres actores con nombre. Matar uno no tumba a los otros dos."""
 import time
 from pathlib import Path
 

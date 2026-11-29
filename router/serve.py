@@ -8,6 +8,7 @@ from common.ray_node import (
     serve_until_stopped,
     spawn,
     start_worker,
+    wait_actor,
 )
 from router.router_actor import Router
 
@@ -17,7 +18,12 @@ def main() -> None:
     resource = resource_name("router")
     start_worker(head, resource)
     init_driver()
-    health = spawn(Router, "router", resource)
+    # EDGES="edge-a,edge-b": bordes que el router conoce al arrancar.
+    # El router NO recibe el handle del origen.
+    ids = [e.strip() for e in os.environ.get("EDGES", "edge-a").split(",") if e.strip()]
+    edges = {e: wait_actor(e) for e in ids}
+    policy = os.environ.get("ROUTER_POLICY", "rendezvous")
+    health = spawn(Router, "router", resource, edges, policy)
     mark_ready("router", health)
     serve_until_stopped()
 

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" font-family="Helvetica, Arial, sans-serif" font-size="13" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="760" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#0f172a">P20 · Mini-CDN sobre Ray — arquitectura (Fase 1)</text>
+
+  <!-- ============ CAPA DE APLICACIÓN ============ -->
+  <text x="20" y="62" font-weight="bold" fill="#475569">CÓDIGO DE LA APLICACIÓN (lo que escribimos)</text>
+
+  <!-- Cliente -->
+  <rect x="390" y="75" width="220" height="56" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="500" y="98" text-anchor="middle" font-weight="bold">Cliente</text>
+  <text x="500" y="116" text-anchor="middle" font-size="11" fill="#475569">client/cli.py · loadgen (driver Ray)</text>
+
+  <!-- Router -->
+  <rect x="340" y="185" width="320" height="86" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="500" y="207" text-anchor="middle" font-weight="bold" fill="#1e3a8a">Router  (actor "router")</text>
+  <text x="500" y="226" text-anchor="middle" font-size="11">get(key) → elige borde: rendezvous | round-robin</text>
+  <text x="500" y="242" text-anchor="middle" font-size="11">timeout por borde · failover al siguiente · cooldown</text>
+  <text x="500" y="258" text-anchor="middle" font-size="11">503 si ningún borde responde</text>
+
+  <!-- Bordes -->
+  <rect x="90" y="345" width="300" height="130" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="240" y="367" text-anchor="middle" font-weight="bold" fill="#14532d">Borde  (actor "edge-a")</text>
+  <text x="240" y="387" text-anchor="middle" font-size="11">get(key): HIT · MISS · REVALIDATED · STALE · 404 · 503</text>
+  <text x="240" y="405" text-anchor="middle" font-size="11">Caché con TTL + ETag (cache.py, decide.py)</text>
+  <text x="240" y="423" text-anchor="middle" font-size="11">Single-flight: 1 consulta al origen por clave fría</text>
+  <text x="240" y="441" text-anchor="middle" font-size="11">STALE si origen caído y edad &lt; ttl + max_stale</text>
+  <text x="240" y="459" text-anchor="middle" font-size="11">set_blocked / set_fault (inyección de fallos)</text>
+
+  <rect x="610" y="345" width="300" height="130" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="760" y="367" text-anchor="middle" font-weight="bold" fill="#14532d">Borde  (actor "edge-b")</text>
+  <text x="760" y="387" text-anchor="middle" font-size="11">misma imagen, distinto EDGE_ID</text>
+  <text x="760" y="405" text-anchor="middle" font-size="11">caché propia (sin memoria compartida)</text>
+  <text x="760" y="423" text-anchor="middle" font-size="11">…</text>
+
+  <!-- Origen -->
+  <rect x="340" y="545" width="320" height="86" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="500" y="567" text-anchor="middle" font-weight="bold" fill="#78350f">Origen  (actor "origin") — fuente de verdad</text>
+  <text x="500" y="586" text-anchor="middle" font-size="11">put · get(if_none_match) → 200/304/404 · delete (tombstone)</text>
+  <text x="500" y="602" text-anchor="middle" font-size="11">changes(since) · register · versiones monótonas</text>
+  <text x="500" y="618" text-anchor="middle" font-size="11">SQLite  /data/origin.db  (volumen Docker)</text>
+
+  <!-- Flechas aplicación -->
+  <line x1="500" y1="131" x2="500" y2="183" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="510" y="161" font-size="11" fill="#334155">get(key)</text>
+
+  <line x1="440" y1="271" x2="290" y2="343" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="560" y1="271" x2="710" y2="343" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="330" y="300" font-size="11" fill="#334155">get(key)</text>
+  <text x="640" y="300" font-size="11" fill="#334155">get(key)</text>
+
+  <line x1="290" y1="475" x2="440" y2="543" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="710" y1="475" x2="560" y2="543" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="195" y="520" font-size="11" fill="#334155">get(key, If-None-Match)</text>
+  <text x="640" y="520" font-size="11" fill="#334155">get(key, If-None-Match)</text>
+
+  <!-- Router NO llega al origen -->
+  <path d="M 660 235 C 960 235, 960 588, 662 588" fill="none" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="858" y="392" width="128" height="58" rx="5" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="922" y="410" text-anchor="middle" font-size="11" font-weight="bold" fill="#7f1d1d">NO EXISTE</text>
+  <text x="922" y="425" text-anchor="middle" font-size="10" fill="#7f1d1d">el router no tiene el</text>
+  <text x="922" y="439" text-anchor="middle" font-size="10" fill="#7f1d1d">handle del origen</text>
+
+  <!-- registro bordes→origen -->
+  <text x="20" y="598" font-size="11" fill="#475569">Al arrancar, cada borde</text>
+  <text x="20" y="612" font-size="11" fill="#475569">hace origin.register(id)</text>
+
+  <!-- ============ CAPA RAY ============ -->
+  <line x1="20" y1="652" x2="980" y2="652" stroke="#94a3b8" stroke-dasharray="3 3"/>
+  <text x="20" y="670" font-weight="bold" fill="#475569">RUNTIME RAY (del que depende todo lo de arriba)</text>
+
+  <rect x="20" y="680" width="225" height="65" rx="6" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="132" y="699" text-anchor="middle" font-weight="bold" fill="#4c1d95">Head / GCS (contenedor origin)</text>
+  <text x="132" y="716" text-anchor="middle" font-size="10">membresía · tabla de actores con</text>
+  <text x="132" y="730" text-anchor="middle" font-size="10">nombre (namespace p20) · :6379</text>
+
+  <rect x="260" y="680" width="225" height="65" rx="6" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="372" y="699" text-anchor="middle" font-weight="bold" fill="#4c1d95">Raylet por contenedor</text>
+  <text x="372" y="716" text-anchor="middle" font-size="10">scheduling · recurso lógico por nodo</text>
+  <text x="372" y="730" text-anchor="middle" font-size="10">{edge_a:1} fija el actor a su nodo</text>
+
+  <rect x="500" y="680" width="225" height="65" rx="6" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="612" y="699" text-anchor="middle" font-weight="bold" fill="#4c1d95">Transporte de mensajes</text>
+  <text x="612" y="716" text-anchor="middle" font-size="10">actor.método.remote() · ObjectRef</text>
+  <text x="612" y="730" text-anchor="middle" font-size="10">RayActorError al morir un actor</text>
+
+  <rect x="740" y="680" width="240" height="65" rx="6" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="860" y="699" text-anchor="middle" font-weight="bold" fill="#4c1d95">Object store (/dev/shm)</text>
+  <text x="860" y="716" text-anchor="middle" font-size="10">cuerpos y Response entre procesos</text>
+  <text x="860" y="730" text-anchor="middle" font-size="10">--shm-size en Docker</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiOTMzYjZmNy01ZTFkLTQwMWQtOGIzZi1hMmRkM2FkMDdlNDQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOX2XYati7VBDKSPF4SwLA8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyMjk0YmEyZi1mMjI5LTQ1MjgtYTlkZC1kZDRjM2IyZDNmNzdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0m/ZapuFxhf5GAK3n9JQ3AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggDz/vc1YCxltjlENsPFuS9exJ6BhVTsSVjUcidzlJqk+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaODCV26sIGO4/LQl+eHbH9oAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMUdGuniH6Qq1bb+lWAEvIcqdjJO1Uksjggv7Q3kR//XZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRywZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI5MzNiNmY3LTVlMWQtNDAxZC04YjNmLWEyZGQzYWQwN2U0NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYyNTczN2Q3LTQ0MmItNDEzNC1iZDQzLTJhMzk3M2EzMGUxYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAPP+9zVgLGW2OUQ2w8W5L17EnoGFVOxJWNRyJ3OUmqT6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggENPZDWy8BQguBr2yKorgz3NzSIvMHslVupG7z4oLl5KiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggT6Lic2IIhcFHnpvW3m/Xe13/tqF3xYG0HADcO6Fq+nh0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJKobxlWIl8YHyDYunhoOg83Pqkz3YnpnVz2jT9hNmMZHEzHm376BcTstCyOv6Gre3Wnpawo6kIMW6IdaJIoUU0=</c2pa:manifest></metadata></svg>

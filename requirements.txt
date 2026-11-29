@@ -1,5 +1,7 @@
 ray
 pytest
 pytest-asyncio
+fastapi
+httpx
 pandas
 matplotlib

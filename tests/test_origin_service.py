@@ -1,4 +1,4 @@
-"""Día 2 sobre OriginService, sin levantar Ray."""
+""" OriginService, sin levantar Ray."""
 from common.messages import Change
 from origin.origin_actor import OriginService
 

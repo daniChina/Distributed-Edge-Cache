@@ -8,6 +8,7 @@ from common.ray_node import (
     serve_until_stopped,
     spawn,
     start_worker,
+    wait_actor,
 )
 from edge.edge_actor import Edge
 
@@ -18,7 +19,12 @@ def main() -> None:
     resource = resource_name(edge_id)
     start_worker(head, resource)
     init_driver()
-    health = spawn(Edge, edge_id, resource, edge_id)
+    import ray
+
+    origin = wait_actor("origin")
+    health = spawn(Edge, edge_id, resource, edge_id, origin)
+    # el origen conoce al borde (la invalidación por push llega más adelante)
+    ray.get(origin.register.remote(edge_id, wait_actor(edge_id)))
     mark_ready(edge_id, health)
     serve_until_stopped()
 

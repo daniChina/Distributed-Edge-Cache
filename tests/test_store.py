@@ -1,4 +1,4 @@
-"""Pruebas del almacén, sin Ray. El día 2 exige versión, ETag y orden del log."""
+"""Pruebas del almacén, sin Ray."""
 import hashlib
 
 from origin.store import Store, make_etag
