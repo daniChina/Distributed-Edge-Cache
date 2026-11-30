@@ -10,7 +10,7 @@ Mini-CDN construida con **actores de Ray**: un origen que guarda la verdad, vari
 3. [Cómo se comporta (flujos)](#3-cómo-se-comporta-flujos)
 4. [Contrato de lectura](#4-contrato-de-lectura)
 5. [Estructura del repositorio](#5-estructura-del-repositorio)
-6. [Probarlo paso a paso (Windows, sin Docker)](#6-probarlo-paso-a-paso-windows-sin-docker)
+6. [Probarlo paso a paso](#6-probarlo-paso-a-paso)
 7. [Experimentos de fallos](#7-experimentos-de-fallos)
 8. [Si algo falla](#9-si-algo-falla)
 9. [Entrega de la Fase 1](#10-entrega-de-la-fase-1)
@@ -178,7 +178,7 @@ docs/          api.md, diagramas, mapa de dependencias, experimentos, puerta de 
 demo.py        demostración guiada en un solo proceso (usa el cliente)
 ```
 
-## 6. Probarlo paso a paso (Windows, sin Docker)
+## 6. Probarlo paso a paso
 
 Empieza por tu consola normal de Windows; WSL y Docker son respaldo (ver sección 1 de la guía). Todo corre en tu máquina: Ray levanta origen, bordes y router como **procesos separados** dentro de un Ray local.
 
